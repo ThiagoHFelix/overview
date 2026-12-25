@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gamerama</title>
+<meta name="description" content="Gamerama: o seu PC inteiro, pelo controle. Um toque no botão e o Windows vira um console.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{color-scheme:dark;--tv:min(92vw,calc((100svh - 150px)*1.2),1240px)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#1b1c1f;color:#fff;font:16px/1.4 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;position:relative}
+/* A luz da TV na parede: azul no Windows, verde-água no Gamerama. */
+.luz{position:absolute;inset:0;transition:opacity .9s;pointer-events:none}
+.luz.w{background:radial-gradient(60% 62% at 50% 40%,#3f7fae 0,#26435a 45%,#1b1c1f00 100%)}
+.luz.g{background:radial-gradient(60% 62% at 50% 40%,#0b8f8c 0,#124a4c 45%,#1b1c1f00 100%);opacity:0}
+.menu .luz.w{opacity:0}.menu .luz.g{opacity:1}
+header{position:relative;text-align:center;padding:22px 16px 18px}
+h1{font-size:clamp(28px,4.4svh,44px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+header p{font-size:clamp(16px,2.2svh,20px);margin-top:6px;color:#e4eaee}
+.tv{position:relative;width:var(--tv);aspect-ratio:16/9;flex:none;background:#050506;border-radius:14px;padding:7px;box-shadow:0 0 0 1px #55585e,0 26px 50px #0009}
+.tela{position:relative;width:100%;height:100%;overflow:hidden;border-radius:8px;background:#141416}
+.tela>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tela video{object-fit:cover}
+#desk{transition:transform .45s cubic-bezier(.4,0,.8,.4),opacity .4s}
+.menu #desk{transform:scale(.9);opacity:0}
+#game{opacity:0;transition:opacity .45s}
+.menu #game{opacity:1;transition-delay:.15s}
+#fileira,#comandos{transform:translateY(90px);opacity:0;transition:transform .3s,opacity .3s}
+.menu #fileira,.menu #comandos{transform:none;opacity:1;transition:transform .6s cubic-bezier(.15,.8,.25,1) .3s,opacity .4s .3s}
+.menu #comandos{transition-delay:.42s}
+#marca{animation:pulso 1.8s ease-in-out infinite alternate}
+@keyframes pulso{from{stroke:#00e0ff}to{stroke:#00ffc3}}
+#seta{animation:seta 2.4s ease-in-out both}
+@keyframes seta{from{transform:translate(720px,250px)}to{transform:translate(610px,372px)}}
+.menu #seta{animation:none}
+.controle{position:relative;width:calc(var(--tv)*.36);aspect-ratio:1000/750;margin-top:24px;flex:none;transform:translateY(75%);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.25,1),opacity .35s}
+.pad .controle{transform:none;opacity:1}
+.controle img{width:100%;height:100%;display:block}
+#xbox{position:absolute;left:50%;top:12.2%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:none;cursor:pointer;color:#c9ced3;transition:transform .13s,color .13s}
+#xbox::after{content:"";position:absolute;inset:-12px}
+#xbox svg{width:100%;height:100%;display:block}
+#xbox:focus-visible{outline:3px solid #00e0ff;outline-offset:4px}
+.press #xbox{transform:translate(-50%,-50%) scale(.8)}
+.press #xbox,.menu #xbox{color:#fff}
+.onda{position:absolute;left:50%;top:12.2%;width:12%;aspect-ratio:1;margin:-6% 0 0 -6%;border-radius:50%;border:3px solid #00ffc3;opacity:0;pointer-events:none}
+.press .onda{animation:onda .75s ease-out}
+.menu .onda{animation:onda .75s ease-out}
+@keyframes onda{from{transform:scale(.9);opacity:1}to{transform:scale(3.4);opacity:0}}
+@media(max-width:700px){:root{--tv:min(92vw,calc((91svh - 140px)*.88))}.controle{width:calc(var(--tv)*.72)}header{padding-top:9svh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#seta{transform:translate(610px,372px)}}
+</style>
+</head>
+<body class="pad">
+<div class="luz w"></div><div class="luz g"></div>
+
+<header>
+  <h1>Gamerama</h1>
+  <p>O seu PC inteiro, pelo controle</p>
+</header>
+
+<main class="tv"><div class="tela" id="tela" role="img" aria-label="Uma TV mostra a área de trabalho do Windows. O botão Xbox é apertado no controle e o menu do Gamerama ocupa a tela toda.">
+
+<!-- Área de trabalho -->
+<svg id="desk" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" font-family="Segoe UI,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="ceu" x2="0" y2="1"><stop stop-color="#3c8fd0"/><stop offset="1" stop-color="#cfeaf3"/></linearGradient>
+    <linearGradient id="m1" x2="0" y2="1"><stop stop-color="#8fbcd6"/><stop offset="1" stop-color="#b9dbe4"/></linearGradient>
+    <linearGradient id="m2" x2="0" y2="1"><stop stop-color="#4e8fae"/><stop offset="1" stop-color="#7fb8bd"/></linearGradient>
+    <linearGradient id="m3" x2="0" y2="1"><stop stop-color="#2f7f78"/><stop offset="1" stop-color="#1d5f5c"/></linearGradient>
+  </defs>
+  <path fill="url(#ceu)" d="M0 0h1280v720H0z"/>
+  <circle cx="930" cy="190" r="58" fill="#fff6d8"/>
+  <path fill="#fff" opacity=".75" d="M250 170q20-42 66-32 26-40 74-18 40-10 52 26 40 0 42 24zM1010 270q16-28 46-20 26-26 56-4 34-4 38 24z"/>
+  <path fill="url(#m1)" d="M0 430C120 380 190 300 300 290S470 400 580 390 760 250 880 262s200 130 400 100v358H0z"/>
+  <path fill="url(#m2)" d="M0 520c140-20 230-120 370-112s220 110 380 96 260-120 380-108 100 40 150 44v280H0z"/>
+  <path fill="url(#m3)" d="M0 590c200-60 360-50 560 0s460 20 720-40v170H0z"/>
+  <g id="icones" fill="#fff" font-size="14" text-anchor="middle"></g>
+  <path fill="#e9f1f5" opacity=".94" d="M0 672h1280v48H0z"/>
+  <g id="barra"></g>
+  <g fill="#1d2126" font-size="13" text-anchor="end"><text class="hora" x="1258" y="692">22:39</text><text id="dia" x="1258" y="710">25/12/2026</text></g>
+  <path fill="none" stroke="#1d2126" stroke-width="2" stroke-linecap="round" d="M1128 693q9-8 18 0M1132 698q5-4 10 0M1160 693v7h4l5 4v-15l-5 4zM1174 692q4 4 0 9"/>
+  <path id="seta" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round" d="M0 0v24l6-5 4 9 5-2-4-9h8z"/>
+</svg>
+
+<!-- Menu do Gamerama -->
+<svg id="game" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" font-family="Segoe UI,system-ui,sans-serif">
+  <defs>
+    <linearGradient id="noite" x2="0" y2="1"><stop stop-color="#0a1a33"/><stop offset=".7" stop-color="#1f5a70"/><stop offset="1" stop-color="#3f8d8d"/></linearGradient>
+    <linearGradient id="mar" x2="0" y2="1"><stop stop-color="#1f5f70"/><stop offset="1" stop-color="#08202e"/></linearGradient>
+    <linearGradient id="feixe"><stop stop-color="#ffeeb5" stop-opacity=".85"/><stop offset="1" stop-color="#ffeeb5" stop-opacity="0"/></linearGradient>
+    <linearGradient id="feixe2" x1="1" x2="0"><stop stop-color="#ffeeb5" stop-opacity=".7"/><stop offset="1" stop-color="#ffeeb5" stop-opacity="0"/></linearGradient>
+    <linearGradient id="veu" x2="0" y2="1"><stop stop-color="#0b0c0e" stop-opacity="0"/><stop offset=".6" stop-color="#0b0c0e" stop-opacity=".9"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>
+    <clipPath id="canto"><rect width="120" height="120" rx="7"/></clipPath>
+  </defs>
+  <path fill="url(#noite)" d="M0 0h1280v430H0z"/>
+  <g id="estrelas" fill="#fff"></g>
+  <path fill="#f3f0dc" d="M262 90a42 42 0 1 0 28 54 36 36 0 0 1-28-54z"/>
+  <path fill="#235668" d="M0 400c90-60 160-70 260-30s190-20 300 0 120 40 170 60H0z"/>
+  <path fill="url(#mar)" d="M0 420h1280v300H0z"/>
+  <path stroke="#7cc3c0" stroke-width="3" stroke-linecap="round" opacity=".5" d="M120 452h90M330 470h140M560 448h70M200 498h60M640 490h110"/>
+  <path fill="url(#feixe)" d="M942 176 1280 60v190z"/><path fill="url(#feixe2)" d="M938 176 420 60v230z"/>
+  <path fill="#0c2029" d="M730 470c60-60 110-90 190-96s180 20 250 60 80 30 110 36v110H700z"/>
+  <path fill="#e9e4d6" d="M914 204h52l14 186h-80z"/><path fill="#b9b3a6" d="M946 204h20l14 186h-26z"/>
+  <path fill="#d2473f" d="M910 252h60l4 48h-68zM903 346h74l3 44h-80z"/><path fill="#9f2f30" d="M949 252h21l4 48h-22zM954 346h23l3 44h-24z"/>
+  <path fill="#14262e" d="M904 196h72v10h-72zM916 154h48v6h-48zM918 154q22-30 44 0z"/><path fill="#ffe9a0" d="M920 160h40v36h-40z"/>
+  <path fill="#1b3842" d="M1000 356l34-24 34 24v42h-68z"/><path fill="#ffd987" d="M1024 366h16v16h-16z"/>
+  <path fill="url(#veu)" d="M0 400h1280v320H0z"/>
+  <text class="hora" x="1232" y="58" fill="#fff" font-size="24" font-weight="600" text-anchor="end">22:39</text>
+  <g id="fileira"></g>
+  <g id="comandos" fill="#fff" font-size="17"></g>
+</svg>
+</div></main>
+
+<div class="controle">
+  <img src="controle.png" alt="">
+  <span class="onda"></span>
+  <button id="xbox" aria-label="Apertar o botão Xbox"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M9 7q11 5 22 26M31 7Q20 12 9 33" fill="none" stroke="#1b1c1f" stroke-width="4.5" stroke-linecap="round"/></svg></button>
+</div>
+
+<script>
+{
+/* PARA USAR O VÍDEO REAL: ponha o arquivo nesta pasta, escreva o nome dele em VIDEO
+   e, em APERTA, o segundo do vídeo em que o botão Xbox é apertado. */
+const VIDEO = '';
+const APERTA = 3;
+
+const $ = s => document.getElementById(s), c = document.body.classList;
+
+// ---- desenhos ----
+const icones = [
+  ['Lixeira', '<path fill="#eaf3f7" d="M-15-20h30l-4 40h-22z"/><path fill="#a9c6d4" d="M4-20h11l-4 40H2z"/><path fill="#3a86b8" d="M-19-25h38v6h-38z"/>'],
+  ['Documentos', '<path fill="#e2a52c" d="M-22-18h16l5 6h23v32h-44z"/><path fill="#ffd05e" d="M-22-7h44v27h-44z"/>'],
+  ['Navegador', '<circle r="21" fill="#1f6fc4"/><path fill="none" stroke="#fff" stroke-width="2.5" d="M-21 0h42M0-21v42M0-21q-20 21 0 42M0-21q20 21 0 42"/>'],
+  ['Fotos', '<rect x="-21" y="-18" width="42" height="36" rx="5" fill="#fff"/><path fill="#4aa88f" d="M-17 14v-8l11-12 9 10 6-6 8 9v7z"/><circle cx="9" cy="-8" r="4" fill="#f2a63b"/>'],
+];
+$('icones').innerHTML = icones.map(([n, d], i) => `<g transform="translate(62 ${58 + i * 102})">${d}<text y="42" stroke="#1c4562" stroke-width="3" paint-order="stroke">${n}</text></g>`).join('');
+$('barra').innerHTML = ['<path fill="#1679c9" d="M-14-14h13v13h-13zM1-14h13v13H1zM-14 1h13v13h-13zM1 1h13v13H1z"/>',
+  '<circle cx="-2" cy="-2" r="9" fill="none" stroke="#28323a" stroke-width="3"/><path stroke="#28323a" stroke-width="3" stroke-linecap="round" d="M5 5l8 8"/>',
+  ...icones.slice(1).map(x => `<g transform="scale(.68)">${x[1]}</g>`)].map((d, i) => `<g transform="translate(${536 + i * 52} 696)">${d}</g>`).join('');
+
+const nome = (t, y, tam = 17, cor = '#fff') => t.split('|').map((l, i) => `<text x="60" y="${y + i * tam}" text-anchor="middle" font-size="${tam}" font-weight="800" fill="${cor}">${l}</text>`).join('');
+const cards = [
+  '<path fill="#123a55" d="M0 0h120v120H0z"/><path fill="#ffe29a" d="M60 34 120 12v44zM60 34 0 12v44z" opacity=".65"/><path fill="#f1ead9" d="M52 40h16l6 58H46z"/><path fill="#d2473f" d="M51 52h18l2 14H49zM47 82h25l2 16H46z"/><path fill="#fff0b3" d="M53 27h14v13H53z"/><path fill="#0b1f2b" d="M50 27q10-13 20 0zM0 100q60-16 120 0v20H0z"/>' + nome('ÚLTIMO FAROL', 114, 13),
+  '<path fill="#ff8a4c" d="M0 0h120v120H0z"/><path fill="#ffc45f" d="M0 36h120v32H0z"/><circle cx="60" cy="52" r="25" fill="#fff0b0"/><path fill="#6b2366" d="M0 68h120v52H0z"/><path fill="#2b1238" d="M54 68h12l34 52H20z"/><path fill="#ffe08a" d="M59 74h2l1 8h-4zM58 88h4l1 12h-6z"/><path fill="#e8264f" d="M40 98q3-13 9-14h22q6 1 9 14v12H40z"/><path fill="#5b1030" d="M47 96l4-9h18l4 9z"/>' + nome('COSTA|VELOZ', 20, 17, '#4b1547'),
+  '<path fill="#1a1440" d="M0 0h120v120H0z"/><path fill="#fff" d="M14 18h2v2h-2zM98 14h3v3h-3zM106 60h2v2h-2zM22 78h2v2h-2zM36 8h2v2h-2z"/><circle cx="62" cy="50" r="28" fill="#f27a9b"/><path fill="#b9447f" d="M80 28a28 28 0 0 1-42 37 30 30 0 0 0 42-37z"/><ellipse cx="62" cy="50" rx="50" ry="10" fill="none" stroke="#ffd98a" stroke-width="4" transform="rotate(-18 62 50)" stroke-dasharray="128 70" stroke-dashoffset="-4"/>' + nome('ÓRBITA 9', 107, 20),
+  '<path fill="#cfe3e6" d="M0 0h120v120H0z"/><path fill="#8fb4bf" d="M0 72 34 26l22 30 22-38 42 54v48H0z"/><path fill="#fff" d="M34 26l12 16-10-3-11 6zM78 18l15 20-13-5-11 5z"/><path fill="#2e5a5a" d="M0 84l12-22 12 22 10-26 14 30 40-2 12-26 20 30v30H0z"/>' + nome('NORTE|BRANCO', 100, 16),
+  '<path fill="#2f8f4e" d="M0 0h120v120H0z"/><path fill="#7ccf5a" d="M0 0h120v60q-60 26-120 0z"/><path fill="#8a3f1d" d="M34 60q26 14 52 0l-6 22H40z"/><path fill="#ffb03a" d="M28 46h64v14q-32 14-64 0z"/><path fill="#fff" d="M40 30h12v18H40zM68 30h12v18H68z"/><path fill="#1c2b1e" d="M46 36h6v10h-6zM68 36h6v10h-6z"/>' + nome('PULA SAPO', 108, 18),
+  '<path fill="#7d1822" d="M0 0h120v120H0z"/><circle cx="60" cy="46" r="32" fill="#e8b04a"/><path fill="#2a0d12" d="M56 10h8v62h-8zM44 66h32v7H44zM56 73h8v14h-8z"/><path fill="#f7ead0" d="M57 14h3v50h-3z"/>' + nome('LÂMINA|RUBRA', 98, 17),
+  '<path fill="#263043" d="M0 0h120v120H0z"/><rect x="34" y="24" width="52" height="46" rx="10" fill="#3d8bfd"/><path fill="#fff" d="M52 35l20 12-20 12z"/>' + nome('Filmes', 98, 16),
+  '<path fill="#33293f" d="M0 0h120v120H0z"/><circle cx="60" cy="47" r="25" fill="#c36bff"/><path fill="#fff" d="M54 34l18-4v24a6 5 0 1 1-4-5V38l-10 2v18a6 5 0 1 1-4-5z"/>' + nome('Músicas', 98, 16),
+  '<path fill="#3b3a30" d="M0 0h120v120H0z"/><circle cx="60" cy="47" r="25" fill="#f0c33c"/><path fill="none" stroke="#3b3a30" stroke-width="3" d="M35 47h50M60 22v50M60 22q-24 25 0 50M60 22q24 25 0 50"/>' + nome('Navegador', 98, 16),
+  '<path fill="#2c2c2f" d="M0 0h120v120H0z"/><path fill="#fff" d="M38 38h18v18H38zM64 38h18v18H64zM38 64h18v18H38zM64 64h18v18H64z"/>',
+  '<path fill="#2c2c2f" d="M0 0h120v120H0z"/>',
+];
+$('fileira').innerHTML = `<text x="46" y="478" fill="#fff" font-size="30" font-weight="700">Último Farol</text><text x="46" y="510" fill="#dfe5e8" font-size="17">Instalado</text>` +
+  cards.map((d, i) => { const l = i ? 103 : 118; return `<g transform="translate(${i ? 74.5 + i * 114.7 : 53} ${646 - l}) scale(${l / 120})" clip-path="url(#canto)">${d}</g>`; }).join('') +
+  '<rect id="marca" x="47.5" y="522.5" width="129" height="129" rx="12" fill="none" stroke="#00e0ff" stroke-width="4"/>';
+
+const comandos = ['M-9-4H9V11H-9zM0-4v15M-4-4v-5h8v5', 'M5 5l6 6M-2-10a8 8 0 1 0 .1 0z', 'M-10-10h8v8h-8zM2-10h8v8H2zM-10 2h8v8h-8zM2 2h8v8H2z',
+  'M0-11a11 11 0 1 0 0 22q4-1 2-5t3-5q6 1 6-3Q9-11 0-11zM-5-4h.1M1-6h.1M-6 2h.1', 'M-11-4h5l6-5V9l-6-5h-5zM4-4q4 4 0 8M8-7q6 7 0 14',
+  'M-6-7H6a7 7 0 0 1 0 14H-6a7 7 0 0 1 0-14zM-8 0h5M-5.500-2.500v5M5-2h.1M8 1h.1', 'M0-4a4 4 0 1 0 .1 0zM0-11v3M0 8v3M-11 0h3M8 0h3M-8-8l2 2M6 6l2 2M8-8l-2 2M-6 6l-2 2M0-8a8 8 0 1 0 .1 0z', 'M0-11v9M-6-8a10 10 0 1 0 12 0'];
+const dicas = [['Y', 'Buscar', 793], ['A', 'Iniciar', 1022], ['X', 'Fechar', 1131]];
+$('comandos').innerHTML = comandos.map((d, i) => `<path transform="translate(${59 + i * 48} 683)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`).join('') +
+  [...dicas, ['≡', 'Opções', 903]].map(([b, t, x]) => `<circle cx="${x}" cy="682" r="12"/><text x="${x}" y="687.500" fill="#141416" font-size="15" font-weight="700" text-anchor="middle">${b}</text><text x="${x + 19}" y="688">${t}</text>`).join('');
+$('estrelas').innerHTML = Array.from({ length: 46 }, (_, i) => `<circle cx="${i * 367 % 1280}" cy="${i * 151 % 330}" r="${1 + i % 3 * .5}" opacity="${.35 + i % 4 * .15}"/>`).join('');
+
+const relogio = () => {
+  const d = new Date();
+  for (const t of document.querySelectorAll('.hora')) t.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  $('dia').textContent = d.toLocaleDateString('pt-BR');
+};
+relogio(); setInterval(relogio, 10000);
+
+// ---- a cena ----
+const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let espera, video;
+const depois = (f, ms) => { clearTimeout(espera); if (!calmo) espera = setTimeout(f, ms); };
+
+function mesa() { c.remove('menu', 'press', 'pad'); depois(controle, 1000); }
+function controle() { c.add('pad'); depois(apertar, 1500); }
+function apertar() {
+  clearTimeout(espera);
+  c.add('pad', 'press');
+  // Sem animação, o aperto ainda precisa abrir o menu.
+  espera = setTimeout(() => { c.remove('press'); c.add('menu'); depois(mesa, 5500); }, calmo ? 0 : 220);
+}
+
+if (VIDEO) {
+  video = Object.assign(document.createElement('video'), { src: VIDEO, muted: true, loop: true, playsInline: true, autoplay: !calmo });
+  $('tela').replaceChildren(video);
+  const olhar = () => {
+    const t = video.currentTime;
+    c.toggle('pad', t > APERTA - 1.8); c.toggle('press', t >= APERTA && t < APERTA + .22); c.toggle('menu', t >= APERTA + .22);
+    requestAnimationFrame(olhar);
+  };
+  olhar();
+}
+$('xbox').onclick = () => {
+  if (video) { video.currentTime = APERTA; if (!calmo) video.play(); return; }
+  if (c.contains('press')) return;
+  if (c.contains('menu')) { c.remove('menu'); depois(apertar, 2500); } else apertar();
+};
+if (!video && !calmo) mesa();
+}
+</script>
+</body>
+</html>
